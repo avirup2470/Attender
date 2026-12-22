@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attender — Admin Panel</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-slate-900 p-3 sm:p-6">
+
+  <!-- Decorative Background -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-sky-500/15 rounded-full blur-3xl"></div>
+  </div>
+
+  <div class="relative z-10 max-w-7xl mx-auto space-y-5">
+
+    <!-- Header -->
+    <header class="glass-card rounded-3xl shadow-xl border border-white/20 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">Attender Admin</h1>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 border border-amber-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              Dev Build
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500">Manage shifts, team directory, leaves & holidays</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <button id="btn-refresh" type="button" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          Refresh
+        </button>
+        <button id="btn-open-add-member" type="button" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs sm:text-sm shadow-md shadow-indigo-600/25 transition-all cursor-pointer flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Add Member
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden px-4 py-3 rounded-2xl text-sm font-medium flex items-center justify-between gap-3 shadow-lg border animate-fade-in">
+      <div class="flex items-center gap-2.5">
+        <span id="toast-icon" class="font-bold"></span>
+        <span id="toast-message"></span>
+      </div>
+      <button id="toast-close" type="button" class="text-xs font-bold opacity-70 hover:opacity-100 cursor-pointer">✕</button>
+    </div>
+
+    <!-- Stats Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="glass-card rounded-2xl p-4 border border-white/20 shadow-lg">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Team</p>
+        <p id="stat-total-members" class="text-2xl font-extrabold text-slate-900 mt-1">0</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border border-white/20 shadow-lg">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-600">STAFF</p>
+        <p id="stat-staff-count" class="text-2xl font-extrabold text-sky-700 mt-1">0</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border border-white/20 shadow-lg">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-600">PROCESS</p>
+        <p id="stat-process-count" class="text-2xl font-extrabold text-amber-700 mt-1">0</p>
+      </div>
+      <div class="glass-card rounded-2xl p-4 border border-white/20 shadow-lg">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">PDI</p>
+        <p id="stat-pdi-count" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap items-center gap-2">
+      <button type="button" data-tab="gantt" class="tab-btn px-4 py-2.5 rounded-2xl font-semibold text-sm bg-white text-slate-900 shadow-md cursor-pointer transition-all">
+        Weekly Schedule
+      </button>
+      <button type="button" data-tab="team" class="tab-btn px-4 py-2.5 rounded-2xl font-semibold text-sm bg-white/15 text-white hover:bg-white/25 cursor-pointer transition-all">
+        Team Directory
+      </button>
+      <button type="button" data-tab="leaves" class="tab-btn px-4 py-2.5 rounded-2xl font-semibold text-sm bg-white/15 text-white hover:bg-white/25 cursor-pointer transition-all">
+        Member Leaves
+      </button>
+      <button type="button" data-tab="holidays" class="tab-btn px-4 py-2.5 rounded-2xl font-semibold text-sm bg-white/15 text-white hover:bg-white/25 cursor-pointer transition-all">
+        Holidays
+      </button>
+    </nav>
+
+    <!-- TAB 1: Weekly Schedule (Continuous 6 AM to 6 AM Next Day Gantt Chart) -->
+    <section id="tab-gantt" class="tab-panel glass-card rounded-3xl shadow-xl border border-white/20 p-4 sm:p-6 space-y-4 animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Weekly Shift Timeline</h2>
+          <p class="text-xs text-slate-500">Continuous 6:00 AM → 6:00 AM (+1 day) · Sundays are holidays by default unless declared as Working Day</p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-prev-week" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer transition-all">
+            ← Prev
+          </button>
+          <button id="btn-this-week" type="button" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-xs cursor-pointer transition-all">
+            Today's Week
+          </button>
+          <span id="gantt-week-label" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800">
+            —
+          </span>
+          <button id="btn-next-week" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer transition-all">
+            Next →
+          </button>
+        </div>
+      </div>
+
+      <!-- Department Color Legend -->
+      <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-600"></span> STAFF
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> PROCESS
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> PDI
+        </span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> On Leave / Holiday
+        </span>
+      </div>
+
+      <!-- Fluid Non-Scrollable Horizontal Timeline Table -->
+      <div class="w-full rounded-2xl border border-slate-200 overflow-hidden bg-white">
+        <table class="w-full table-fixed border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200">
+              <th class="w-20 sm:w-28 px-2 sm:px-3 py-2.5 text-left text-[11px] font-bold text-slate-600 uppercase tracking-wider border-r border-slate-200">
+                Date
+              </th>
+              <th class="px-1 sm:px-2 py-2.5 text-left">
+                <div class="flex justify-between text-[9px] sm:text-[11px] font-bold text-slate-500 uppercase tracking-wide px-1">
+                  <span>6 AM</span>
+                  <span>12 PM</span>
+                  <span>6 PM</span>
+                  <span>12 AM</span>
+                  <span>6 AM+1</span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="gantt-tbody" class="divide-y divide-slate-200">
+            <tr>
+              <td colspan="2" class="text-center py-10 text-sm text-slate-400">Loading weekly schedule...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: Team Directory -->
+    <section id="tab-team" class="tab-panel hidden glass-card rounded-3xl shadow-xl border border-white/20 p-4 sm:p-6 space-y-4 animate-fade-in">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Team Directory</h2>
+          <p class="text-xs text-slate-500">All members stored in root-level <span class="font-mono text-indigo-600">user</span> collection</p>
+        </div>
+        <input id="search-member" type="text" placeholder="Search name or department..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500" />
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase">
+            <tr>
+              <th class="px-4 py-3">Member</th>
+              <th class="px-4 py-3">Department</th>
+              <th class="px-4 py-3">Default Shift</th>
+              <th class="px-4 py-3">Source</th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="team-tbody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="5" class="text-center py-8 text-slate-400">Loading team directory...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: Member Leaves -->
+    <section id="tab-leaves" class="tab-panel hidden glass-card rounded-3xl shadow-xl border border-white/20 p-4 sm:p-6 space-y-5 animate-fade-in">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Declare Member Leave</h2>
+        <p class="text-xs text-slate-500">Assign leave dates to a specific member; saved under <span class="font-mono text-indigo-600">user/{uid}.leaves</span>.</p>
+      </div>
+
+      <form id="form-leave" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div>
+          <label for="leave-member" class="block text-xs font-semibold text-slate-600 mb-1">Member</label>
+          <select id="leave-member" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500"></select>
+        </div>
+        <div>
+          <label for="leave-date" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+          <input id="leave-date" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label for="leave-reason" class="block text-xs font-semibold text-slate-600 mb-1">Reason (Optional)</label>
+          <input id="leave-reason" type="text" placeholder="e.g., Sick Leave" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm shadow-sm transition-all cursor-pointer">
+            Declare Leave
+          </button>
+        </div>
+      </form>
+
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Declared Leaves</h3>
+        <div id="leaves-list" class="space-y-2">
+          <p class="text-sm text-slate-400 py-4 text-center">No leaves declared yet.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Holidays -->
+    <section id="tab-holidays" class="tab-panel hidden glass-card rounded-3xl shadow-xl border border-white/20 p-4 sm:p-6 space-y-5 animate-fade-in">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Company Holidays & Sunday Overrides</h2>
+        <p class="text-xs text-slate-500">Sundays are holidays by default. Use <span class="font-semibold text-emerald-700">Working Day</span> to override a Sunday, stored in root-level <span class="font-mono text-indigo-600">holidays</span>.</p>
+      </div>
+
+      <form id="form-holiday" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+        <div>
+          <label for="holiday-date" class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
+          <input id="holiday-date" type="date" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div>
+          <label for="holiday-type" class="block text-xs font-semibold text-slate-600 mb-1">Type</label>
+          <select id="holiday-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500">
+            <option value="holiday">Holiday</option>
+            <option value="working">Working Day (Override Sunday)</option>
+          </select>
+        </div>
+        <div>
+          <label for="holiday-name" class="block text-xs font-semibold text-slate-600 mb-1">Label / Reason</label>
+          <input id="holiday-name" type="text" required placeholder="e.g., Independence Day / Sunday Shift" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all cursor-pointer">
+            Save Entry
+          </button>
+        </div>
+      </form>
+
+      <div>
+        <h3 class="text-sm font-bold text-slate-800 mb-3">Declared Holidays & Working-Day Overrides</h3>
+        <div id="holidays-list" class="space-y-2">
+          <p class="text-sm text-slate-400 py-4 text-center">No holidays declared yet.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- MODAL: Add Member -->
+  <div id="modal-add-member" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Add Team Member</h3>
+        <button id="btn-close-add" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="form-add-member" class="space-y-3.5">
+        <div>
+          <label for="add-name" class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+          <input id="add-name" type="text" required placeholder="e.g., Priya Nair" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <label for="add-dept" class="block text-xs font-semibold text-slate-600 mb-1">Department</label>
+          <select id="add-dept" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500">
+            <option value="STAFF">STAFF</option>
+            <option value="PROCESS">PROCESS</option>
+            <option value="PDI">PDI</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="add-email" class="block text-xs font-semibold text-slate-600 mb-1">Email (Optional)</label>
+          <input id="add-email" type="email" placeholder="priya@company.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+        </div>
+
+        <div>
+          <label for="add-shift" class="block text-xs font-semibold text-slate-600 mb-1">Default Shift</label>
+          <select id="add-shift" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500">
+            <option value="1st">1st Shift (6:00 AM – 2:30 PM)</option>
+            <option value="general">General Shift (9:15 AM – 5:45 PM)</option>
+            <option value="2nd">2nd Shift (2:30 PM – 11:00 PM)</option>
+            <option value="3rd">3rd Shift (11:00 PM – 6:00 AM)</option>
+            <option value="custom">Custom Shift...</option>
+          </select>
+        </div>
+
+        <div id="add-shift-custom-wrap" class="hidden">
+          <label for="add-shift-custom" class="block text-xs font-semibold text-slate-600 mb-1">Custom Timing (e.g., 10:00 AM - 6:30 PM)</label>
+          <input id="add-shift-custom" type="text" placeholder="e.g., 10:00 - 18:30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button id="btn-cancel-add" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm cursor-pointer">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Override Shift (Day or Week) -->
+  <div id="modal-edit-shift" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Change Shift</h3>
+          <p id="edit-shift-subtitle" class="text-xs text-slate-500">—</p>
+        </div>
+        <button id="btn-close-edit-shift" type="button" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold cursor-pointer">✕</button>
+      </div>
+
+      <form id="form-edit-shift" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Apply To</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 text-xs font-semibold">
+              <input type="radio" name="edit-shift-scope" value="day" checked class="accent-indigo-600" />
+              This Day Only
+            </label>
+            <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50 text-xs font-semibold">
+              <input type="radio" name="edit-shift-scope" value="week" class="accent-indigo-600" />
+              Entire Week
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <label for="edit-shift-select" class="block text-xs font-semibold text-slate-600 mb-1">Shift</label>
+          <select id="edit-shift-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm outline-none focus:border-indigo-500">
+            <option value="1st">1st Shift (6:00 AM – 2:30 PM)</option>
+            <option value="general">General Shift (9:15 AM – 5:45 PM)</option>
+            <option value="2nd">2nd Shift (2:30 PM – 11:00 PM)</option>
+            <option value="3rd">3rd Shift (11:00 PM – 6:00 AM)</option>
+            <option value="custom">Custom Shift...</option>
+          </select>
+        </div>
+
+        <div id="edit-shift-custom-wrap" class="hidden">
+          <label for="edit-shift-custom" class="block text-xs font-semibold text-slate-600 mb-1">Custom Timing</label>
+          <input id="edit-shift-custom" type="text" placeholder="e.g., 10:00 - 18:30" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-indigo-500" />
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-2">
+          <button id="btn-reset-shift" type="button" class="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs cursor-pointer">
+            Reset to Default
+          </button>
+          <div class="flex-1 flex gap-2 justify-end">
+            <button id="btn-cancel-edit-shift" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs cursor-pointer">Save Shift</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Delete Member Confirmation -->
+  <div id="modal-delete" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 space-y-4 animate-fade-in">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+        </svg>
+      </div>
+      <div class="text-center">
+        <h3 class="text-lg font-bold text-slate-900">Remove Member?</h3>
+        <p class="text-xs text-slate-500 mt-1">
+          Are you sure you want to delete <span id="delete-member-name" class="font-bold text-slate-800">—</span> from Firestore? This cannot be undone.
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <button id="btn-cancel-delete" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm cursor-pointer">Cancel</button>
+        <button id="btn-confirm-delete" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm cursor-pointer">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDocs,
+      addDoc,
+      setDoc,
+      deleteDoc,
+      deleteField,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZGujkCKx1d-AQnXlGCuQ-Tf7Xd9g4nXE",
+      authDomain: "attender-d5f8c.firebaseapp.com",
+      projectId: "attender-d5f8c",
+      storageBucket: "attender-d5f8c.firebasestorage.app",
+      messagingSenderId: "695783406184",
+      appId: "1:695783406184:web:6eabdbc7f2c3e34e8759dd",
+      measurementId: "G-1X914BD5EX"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    // Helper: push a notification to root-level "notifications" collection
+    async function pushNotification({ targetUid, type, title, message }) {
+      try {
+        await addDoc(collection(db, 'notifications'), {
+          targetUid, // member uid or 'all' for team-wide broadcasts
+          type,      // 'shift' | 'leave' | 'holiday' | 'working'
+          title,
+          message,
+          readBy: {},
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error('Notification error:', err);
+      }
+    }
+
+    // State
+    let members = [];
+    let holidays = [];
+    let currentWeekStart = getMonday(new Date());
+    let pendingDeleteId = null;
+    let editingShiftCtx = null;
+
+    const SHIFT_MAP = {
+      '1st': { label: '6:00 AM – 2:30 PM', short: '6:00-14:30', start: 6.0, end: 14.5 },
+      'general': { label: '9:15 AM – 5:45 PM', short: '9:15-17:45', start: 9.25, end: 17.75 },
+      '2nd': { label: '2:30 PM – 11:00 PM', short: '14:30-23:00', start: 14.5, end: 23.0 },
+      '3rd': { label: '11:00 PM – 6:00 AM', short: '23:00-6:00', start: 23.0, end: 30.0 }
+    };
+
+    const DEPT_THEMES = {
+      'STAFF': { bar: 'bg-sky-600 text-white border border-sky-700/30', badge: 'bg-sky-100 text-sky-800 border border-sky-200' },
+      'PROCESS': { bar: 'bg-amber-500 text-slate-900 border border-amber-600/30', badge: 'bg-amber-100 text-amber-800 border border-amber-200' },
+      'PDI': { bar: 'bg-emerald-600 text-white border border-emerald-700/30', badge: 'bg-emerald-100 text-emerald-800 border border-emerald-200' }
+    };
+
+    function getDeptTheme(dept) {
+      const key = (dept || '').toUpperCase().trim();
+      return DEPT_THEMES[key] || { bar: 'bg-indigo-600 text-white border border-indigo-700/30', badge: 'bg-indigo-100 text-indigo-800 border border-indigo-200' };
+    }
+
+    // DOM References
+    const toast = document.getElementById('toast');
+    const toastIcon = document.getElementById('toast-icon');
+    const toastMessage = document.getElementById('toast-message');
+    const toastClose = document.getElementById('toast-close');
+
+    const statTotalMembers = document.getElementById('stat-total-members');
+    const statStaffCount = document.getElementById('stat-staff-count');
+    const statProcessCount = document.getElementById('stat-process-count');
+    const statPdiCount = document.getElementById('stat-pdi-count');
+
+    const ganttTbody = document.getElementById('gantt-tbody');
+    const ganttWeekLabel = document.getElementById('gantt-week-label');
+    const teamTbody = document.getElementById('team-tbody');
+    const searchMember = document.getElementById('search-member');
+
+    const formLeave = document.getElementById('form-leave');
+    const leaveMemberSelect = document.getElementById('leave-member');
+    const leaveDateInput = document.getElementById('leave-date');
+    const leaveReasonInput = document.getElementById('leave-reason');
+    const leavesList = document.getElementById('leaves-list');
+
+    const formHoliday = document.getElementById('form-holiday');
+    const holidayDateInput = document.getElementById('holiday-date');
+    const holidayTypeInput = document.getElementById('holiday-type');
+    const holidayNameInput = document.getElementById('holiday-name');
+    const holidaysList = document.getElementById('holidays-list');
+
+    const modalAddMember = document.getElementById('modal-add-member');
+    const formAddMember = document.getElementById('form-add-member');
+    const addShiftSelect = document.getElementById('add-shift');
+    const addShiftCustomWrap = document.getElementById('add-shift-custom-wrap');
+    const addShiftCustom = document.getElementById('add-shift-custom');
+
+    const modalEditShift = document.getElementById('modal-edit-shift');
+    const formEditShift = document.getElementById('form-edit-shift');
+    const editShiftSubtitle = document.getElementById('edit-shift-subtitle');
+    const editShiftSelect = document.getElementById('edit-shift-select');
+    const editShiftCustomWrap = document.getElementById('edit-shift-custom-wrap');
+    const editShiftCustom = document.getElementById('edit-shift-custom');
+
+    const modalDelete = document.getElementById('modal-delete');
+    const deleteMemberName = document.getElementById('delete-member-name');
+
+    // Toast
+    let toastTimer = null;
+    function showToast(msg, type = 'info') {
+      toast.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200', 'bg-indigo-50', 'text-indigo-800', 'border-indigo-200');
+      if (type === 'success') {
+        toast.classList.add('bg-emerald-50', 'text-emerald-800', 'border-emerald-200');
+        toastIcon.textContent = '✓';
+      } else if (type === 'error') {
+        toast.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+        toastIcon.textContent = '!';
+      } else {
+        toast.classList.add('bg-indigo-50', 'text-indigo-800', 'border-indigo-200');
+        toastIcon.textContent = 'ℹ';
+      }
+      toastMessage.textContent = msg;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+    toastClose?.addEventListener('click', () => toast.classList.add('hidden'));
+
+    // Date Helpers
+    function formatDateKey(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMonday(date) {
+      const d = new Date(date);
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      d.setDate(diff);
+      d.setHours(0, 0, 0, 0);
+      return d;
+    }
+
+    function getWeekDates(monday) {
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        dates.push(d);
+      }
+      return dates;
+    }
+
+    const todayKey = formatDateKey(new Date());
+    if (leaveDateInput) leaveDateInput.value = todayKey;
+    if (holidayDateInput) holidayDateInput.value = todayKey;
+
+    function parseCustomRange(str) {
+      if (!str || typeof str !== 'string') return { start: 9.25, end: 17.75, label: '9:15-17:45' };
+      const match = str.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*[-–to]+\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/i);
+      if (!match) return { start: 9.25, end: 17.75, label: str };
+      let h1 = parseInt(match[1], 10);
+      const m1 = parseInt(match[2] || '0', 10);
+      const ap1 = (match[3] || '').toLowerCase();
+      let h2 = parseInt(match[4], 10);
+      const m2 = parseInt(match[5] || '0', 10);
+      const ap2 = (match[6] || '').toLowerCase();
+      if (ap1 === 'pm' && h1 < 12) h1 += 12;
+      if (ap1 === 'am' && h1 === 12) h1 = 0;
+      if (ap2 === 'pm' && h2 < 12) h2 += 12;
+      if (ap2 === 'am' && h2 === 12) h2 = 0;
+      const start = h1 + m1 / 60;
+      let end = h2 + m2 / 60;
+      if (end <= start) end += 24;
+      return { start, end, label: str.trim() };
+    }
+
+    function getShiftRange(shiftCode, customStr) {
+      if (shiftCode === 'custom') return parseCustomRange(customStr);
+      const info = SHIFT_MAP[shiftCode] || SHIFT_MAP['general'];
+      return { start: info.start, end: info.end, label: info.short };
+    }
+
+    function toTimelineOffset(hour) {
+      let offset = hour - 6.0;
+      if (offset < 0) offset += 24;
+      return Math.max(0, Math.min(24, offset));
+    }
+
+    function getMemberShiftForDate(member, dateKey) {
+      const ovr = member.shiftOverrides && member.shiftOverrides[dateKey];
+      if (ovr && ovr.shift) {
+        return { shift: ovr.shift, customShift: ovr.customShift || '' };
+      }
+      return { shift: member.shift || 'general', customShift: member.customShift || '' };
+    }
+
+    // Load Data from Firestore
+    async function loadAllData() {
+      try {
+        const [userSnap, holidaySnap] = await Promise.all([
+          getDocs(collection(db, 'user')),
+          getDocs(collection(db, 'holidays'))
+        ]);
+
+        members = [];
+        userSnap.forEach(docSnap => {
+          const d = docSnap.data();
+          if (d.name) {
+            members.push({
+              uid: docSnap.id,
+              name: d.name,
+              department: (d.department || 'STAFF').toUpperCase(),
+              email: d.email || '',
+              authMode: d.authMode || 'guest',
+              shift: d.shift || 'general',
+              customShift: d.customShift || '',
+              shiftOverrides: d.shiftOverrides || {},
+              attendance: d.attendance || {},
+              leaves: d.leaves || {}
+            });
+          }
+        });
+        members.sort((a, b) => a.department.localeCompare(b.department) || a.name.localeCompare(b.name));
+
+        holidays = [];
+        holidaySnap.forEach(docSnap => {
+          const d = docSnap.data();
+          holidays.push({
+            id: docSnap.id,
+            date: d.date || docSnap.id,
+            name: d.name || (d.type === 'working' ? 'Working Day' : 'Holiday'),
+            type: d.type || 'holiday'
+          });
+        });
+        holidays.sort((a, b) => a.date.localeCompare(b.date));
+
+        renderAll();
+      } catch (err) {
+        console.error('Load error:', err);
+        showToast(err.message || 'Failed to load data from Firestore.', 'error');
+      }
+    }
+
+    function renderAll() {
+      renderStats();
+      renderGantt();
+      renderTeamTable();
+      renderLeaveDropdownAndList();
+      renderHolidays();
+    }
+
+    function renderStats() {
+      statTotalMembers.textContent = members.length;
+      statStaffCount.textContent = members.filter(m => m.department === 'STAFF').length;
+      statProcessCount.textContent = members.filter(m => m.department === 'PROCESS').length;
+      statPdiCount.textContent = members.filter(m => m.department === 'PDI').length;
+    }
+
+    function renderGantt() {
+      const weekDates = getWeekDates(currentWeekStart);
+      const startLabel = weekDates[0].toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const endLabel = weekDates[6].toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      ganttWeekLabel.textContent = `${startLabel} – ${endLabel}`;
+
+      const holidayMap = {};
+      holidays.forEach(h => { holidayMap[h.date] = h; });
+
+      ganttTbody.innerHTML = '';
+
+      weekDates.forEach(dt => {
+        const dateKey = formatDateKey(dt);
+        const isToday = dateKey === todayKey;
+        const isSunday = dt.getDay() === 0;
+        const entry = holidayMap[dateKey];
+        const isWorkingOverride = entry && entry.type === 'working';
+        const holidayName = entry
+          ? (entry.type === 'holiday' ? entry.name : null)
+          : (isSunday ? 'Sunday Holiday' : null);
+        const dayName = dt.toLocaleDateString('en-US', { weekday: 'short' });
+        const dayNum = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+        const tr = document.createElement('tr');
+        tr.className = isToday ? 'bg-indigo-50/40' : holidayName ? 'bg-rose-50/40' : 'bg-white';
+
+        const dateCellHtml = `
+          <td class="px-2 sm:px-3 py-2.5 align-top border-r border-slate-200">
+            <div class="text-xs font-bold ${isToday ? 'text-indigo-700' : holidayName ? 'text-rose-700' : 'text-slate-800'}">${dayName}</div>
+            <div class="text-[11px] text-slate-500">${dayNum}</div>
+            ${isToday ? '<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[9px] font-bold">TODAY</span>' : ''}
+            ${holidayName ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[9px] font-bold truncate max-w-full" title="${holidayName}">${holidayName}</span>` : ''}
+            ${isWorkingOverride ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[9px] font-bold truncate max-w-full" title="${entry.name || 'Working Day'}">WORKING</span>` : ''}
+          </td>
+        `;
+
+        const barsHtml = members.map(m => {
+          const onLeave = m.leaves && m.leaves[dateKey];
+          if (onLeave) {
+            return `
+              <div class="mb-1 last:mb-0">
+                <div class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 border border-rose-200 text-[10px] font-semibold flex items-center justify-between gap-1">
+                  <span class="truncate">${m.name} (${m.department})</span>
+                  <span class="shrink-0 uppercase text-[9px] font-bold">LEAVE</span>
+                </div>
+              </div>
+            `;
+          }
+
+          const effective = getMemberShiftForDate(m, dateKey);
+          const range = getShiftRange(effective.shift, effective.customShift);
+          const startOff = toTimelineOffset(range.start);
+          let duration = range.end - range.start;
+          if (duration <= 0) duration = 8;
+          if (startOff + duration > 24) duration = 24 - startOff;
+
+          const leftPct = (startOff / 24) * 100;
+          const widthPct = Math.max(8, (duration / 24) * 100);
+          const deptTheme = getDeptTheme(m.department);
+          const status = m.attendance && m.attendance[dateKey];
+          const tag = status === 'present' ? '✓' : status === 'half' ? '½' : status === 'absent' ? '✕' : '';
+
+          return `
+            <div class="relative z-10 w-full h-7 mb-1 last:mb-0">
+              <div
+                data-uid="${m.uid}"
+                data-date="${dateKey}"
+                style="left:${leftPct}%; width:${widthPct}%;"
+                class="gantt-shift-bar absolute top-0 bottom-0 cursor-pointer hover:brightness-110 transition-all min-w-0 px-2 rounded-md ${deptTheme.bar} text-[11px] font-semibold shadow-sm flex items-center justify-between gap-1 overflow-hidden"
+                title="Click to change shift · ${m.name} · ${m.department} · ${range.label}"
+              >
+                <span class="truncate">${m.name} <span class="hidden sm:inline font-normal opacity-90 text-[10px]">[${m.department} · ${range.label}]</span></span>
+                ${tag ? `<span class="text-[9px] font-bold bg-black/20 text-white px-1 py-0.5 rounded shrink-0">${tag}</span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const timelineCellHtml = `
+          <td class="relative px-1 sm:px-2 py-2 align-top">
+            <div class="absolute inset-0 flex pointer-events-none">
+              <div class="w-1/4 border-r border-slate-100"></div>
+              <div class="w-1/4 border-r border-slate-100"></div>
+              <div class="w-1/4 border-r border-slate-100"></div>
+              <div class="w-1/4"></div>
+            </div>
+            <div class="relative z-10">
+              ${members.length ? barsHtml : '<p class="text-[11px] text-slate-400 italic py-1 px-1">No team members yet.</p>'}
+            </div>
+          </td>
+        `;
+
+        tr.innerHTML = dateCellHtml + timelineCellHtml;
+        ganttTbody.appendChild(tr);
+      });
+
+      ganttTbody.querySelectorAll('.gantt-shift-bar').forEach(bar => {
+        bar.addEventListener('click', () => openEditShiftModal(bar.dataset.uid, bar.dataset.date));
+      });
+    }
+
+    function renderTeamTable() {
+      const q = (searchMember?.value || '').trim().toLowerCase();
+      const filtered = members.filter(m =>
+        m.name.toLowerCase().includes(q) || m.department.toLowerCase().includes(q)
+      );
+
+      if (!filtered.length) {
+        teamTbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-400">No matching members found.</td></tr>';
+        return;
+      }
+
+      teamTbody.innerHTML = '';
+      filtered.forEach(m => {
+        const theme = getDeptTheme(m.department);
+        const shiftLabel = m.shift === 'custom' ? (m.customShift || 'Custom') : (SHIFT_MAP[m.shift]?.label || 'General');
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition-colors';
+        tr.innerHTML = `
+          <td class="px-4 py-3">
+            <p class="font-semibold text-slate-900">${m.name}</p>
+            <p class="text-xs text-slate-400">${m.email || m.uid}</p>
+          </td>
+          <td class="px-4 py-3">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${theme.badge}">${m.department}</span>
+          </td>
+          <td class="px-4 py-3 text-xs text-slate-700 font-medium">${shiftLabel}</td>
+          <td class="px-4 py-3 text-xs text-slate-500 capitalize">${m.authMode}</td>
+          <td class="px-4 py-3 text-right">
+            <button data-delete-id="${m.uid}" type="button" class="btn-delete-member px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold cursor-pointer">
+              Delete
+            </button>
+          </td>
+        `;
+        teamTbody.appendChild(tr);
+      });
+
+      teamTbody.querySelectorAll('.btn-delete-member').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = members.find(x => x.uid === btn.dataset.deleteId);
+          if (!target) return;
+          pendingDeleteId = target.uid;
+          deleteMemberName.textContent = target.name;
+          modalDelete.classList.remove('hidden');
+        });
+      });
+    }
+
+    function renderLeaveDropdownAndList() {
+      leaveMemberSelect.innerHTML = '';
+      if (!members.length) {
+        leaveMemberSelect.innerHTML = '<option value="">No members</option>';
+      } else {
+        members.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.uid;
+          opt.textContent = `${m.name} (${m.department})`;
+          leaveMemberSelect.appendChild(opt);
+        });
+      }
+
+      const entries = [];
+      members.forEach(m => {
+        Object.entries(m.leaves || {}).forEach(([dateKey, reason]) => {
+          entries.push({ uid: m.uid, name: m.name, department: m.department, dateKey, reason: typeof reason === 'string' ? reason : 'Leave' });
+        });
+      });
+      entries.sort((a, b) => b.dateKey.localeCompare(a.dateKey));
+
+      if (!entries.length) {
+        leavesList.innerHTML = '<p class="text-sm text-slate-400 py-4 text-center">No leaves declared yet.</p>';
+        return;
+      }
+
+      leavesList.innerHTML = '';
+      entries.forEach(e => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-slate-200';
+        div.innerHTML = `
+          <div>
+            <p class="text-sm font-bold text-slate-800">${e.name} <span class="text-xs font-medium text-slate-400">· ${e.department}</span></p>
+            <p class="text-xs text-rose-600 font-semibold">${e.dateKey} · <span class="text-slate-500 font-normal">${e.reason || 'Personal Leave'}</span></p>
+          </div>
+          <button type="button" data-uid="${e.uid}" data-date="${e.dateKey}" class="btn-remove-leave px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-semibold cursor-pointer">
+            Cancel
+          </button>
+        `;
+        leavesList.appendChild(div);
+      });
+
+      leavesList.querySelectorAll('.btn-remove-leave').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            const { uid, date } = btn.dataset;
+            await setDoc(doc(db, 'user', uid), { leaves: { [date]: deleteField() } }, { merge: true });
+            const m = members.find(x => x.uid === uid);
+            if (m && m.leaves) delete m.leaves[date];
+            await pushNotification({
+              targetUid: uid,
+              type: 'leave',
+              title: 'Leave Cancelled',
+              message: `Your leave on ${date} was cancelled by Admin.`
+            });
+            renderGantt();
+            renderLeaveDropdownAndList();
+            showToast('Leave cancelled & member notified.', 'info');
+          } catch (err) {
+            showToast(err.message || 'Failed to cancel leave.', 'error');
+          }
+        });
+      });
+    }
+
+    function renderHolidays() {
+      if (!holidays.length) {
+        holidaysList.innerHTML = '<p class="text-sm text-slate-400 py-4 text-center">No holidays declared yet.</p>';
+        return;
+      }
+
+      holidaysList.innerHTML = '';
+      holidays.forEach(h => {
+        const isWorking = h.type === 'working';
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-white border border-slate-200';
+        div.innerHTML = `
+          <div>
+            <p class="text-sm font-bold text-slate-800 flex items-center gap-2">
+              <span>${h.name}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isWorking ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${isWorking ? 'Working Day' : 'Holiday'}</span>
+            </p>
+            <p class="text-xs text-indigo-600 font-semibold">${h.date}</p>
+          </div>
+          <button type="button" data-id="${h.id}" class="btn-remove-holiday px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-semibold cursor-pointer">
+            Remove
+          </button>
+        `;
+        holidaysList.appendChild(div);
+      });
+
+      holidaysList.querySelectorAll('.btn-remove-holiday').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          try {
+            await deleteDoc(doc(db, 'holidays', btn.dataset.id));
+            holidays = holidays.filter(h => h.id !== btn.dataset.id);
+            renderHolidays();
+            renderGantt();
+            showToast('Entry removed.', 'info');
+          } catch (err) {
+            showToast(err.message || 'Failed to remove entry.', 'error');
+          }
+        });
+      });
+    }
+
+    function openEditShiftModal(uid, dateKey) {
+      const m = members.find(x => x.uid === uid);
+      if (!m) return;
+      editingShiftCtx = { uid, dateKey };
+      const current = getMemberShiftForDate(m, dateKey);
+      editShiftSubtitle.textContent = `${m.name} (${m.department}) · ${dateKey}`;
+      editShiftSelect.value = current.shift || 'general';
+      editShiftCustom.value = current.customShift || '';
+      editShiftCustomWrap.classList.toggle('hidden', editShiftSelect.value !== 'custom');
+      modalEditShift.classList.remove('hidden');
+    }
+
+    editShiftSelect?.addEventListener('change', () => {
+      editShiftCustomWrap.classList.toggle('hidden', editShiftSelect.value !== 'custom');
+    });
+
+    document.getElementById('btn-close-edit-shift')?.addEventListener('click', () => modalEditShift.classList.add('hidden'));
+    document.getElementById('btn-cancel-edit-shift')?.addEventListener('click', () => modalEditShift.classList.add('hidden'));
+
+    formEditShift?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!editingShiftCtx) return;
+      const scope = document.querySelector('input[name="edit-shift-scope"]:checked')?.value || 'day';
+      const shift = editShiftSelect.value;
+      const customShift = shift === 'custom' ? editShiftCustom.value.trim() : '';
+
+      const targetDates = scope === 'week'
+        ? getWeekDates(currentWeekStart).map(formatDateKey)
+        : [editingShiftCtx.dateKey];
+
+      try {
+        const patch = {};
+        targetDates.forEach(dk => { patch[dk] = { shift, customShift }; });
+        await setDoc(doc(db, 'user', editingShiftCtx.uid), { shiftOverrides: patch }, { merge: true });
+
+        const m = members.find(x => x.uid === editingShiftCtx.uid);
+        if (m) {
+          m.shiftOverrides = { ...(m.shiftOverrides || {}) };
+          targetDates.forEach(dk => { m.shiftOverrides[dk] = { shift, customShift }; });
+        }
+        const shiftDesc = shift === 'custom' ? (customShift || 'Custom Shift') : (SHIFT_MAP[shift]?.label || shift);
+        const dateDesc = scope === 'week'
+          ? `week of ${targetDates[0]} to ${targetDates[6]}`
+          : editingShiftCtx.dateKey;
+        await pushNotification({
+          targetUid: editingShiftCtx.uid,
+          type: 'shift',
+          title: 'Shift Updated',
+          message: `Your shift for ${dateDesc} was changed to ${shiftDesc}.`
+        });
+        modalEditShift.classList.add('hidden');
+        renderGantt();
+        showToast(scope === 'week' ? 'Weekly shift updated & member notified!' : 'Daily shift updated & member notified!', 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to update shift.', 'error');
+      }
+    });
+
+    document.getElementById('btn-reset-shift')?.addEventListener('click', async () => {
+      if (!editingShiftCtx) return;
+      const scope = document.querySelector('input[name="edit-shift-scope"]:checked')?.value || 'day';
+      const targetDates = scope === 'week'
+        ? getWeekDates(currentWeekStart).map(formatDateKey)
+        : [editingShiftCtx.dateKey];
+
+      try {
+        const patch = {};
+        targetDates.forEach(dk => { patch[dk] = deleteField(); });
+        await setDoc(doc(db, 'user', editingShiftCtx.uid), { shiftOverrides: patch }, { merge: true });
+
+        const m = members.find(x => x.uid === editingShiftCtx.uid);
+        if (m && m.shiftOverrides) {
+          targetDates.forEach(dk => delete m.shiftOverrides[dk]);
+        }
+        const dateDesc = scope === 'week'
+          ? `week of ${targetDates[0]} to ${targetDates[6]}`
+          : editingShiftCtx.dateKey;
+        await pushNotification({
+          targetUid: editingShiftCtx.uid,
+          type: 'shift',
+          title: 'Shift Reset to Default',
+          message: `Your shift for ${dateDesc} was reset to your default schedule.`
+        });
+        modalEditShift.classList.add('hidden');
+        renderGantt();
+        showToast('Shift reset & member notified.', 'info');
+      } catch (err) {
+        showToast(err.message || 'Failed to reset shift.', 'error');
+      }
+    });
+
+    // Tab Navigation
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`tab-${target}`)?.classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.className = 'tab-btn px-4 py-2.5 rounded-2xl font-semibold text-sm bg-white/15 text-white hover:bg-white/25 cursor-pointer transition-all';
+        });
+        btn.className = 'tab-btn px-4 py-2.5 rounded-2xl font-semibold text-sm bg-white text-slate-900 shadow-md cursor-pointer transition-all';
+      });
+    });
+
+    // Week Navigation
+    document.getElementById('btn-prev-week')?.addEventListener('click', () => {
+      currentWeekStart.setDate(currentWeekStart.getDate() - 7);
+      renderGantt();
+    });
+    document.getElementById('btn-next-week')?.addEventListener('click', () => {
+      currentWeekStart.setDate(currentWeekStart.getDate() + 7);
+      renderGantt();
+    });
+    document.getElementById('btn-this-week')?.addEventListener('click', () => {
+      currentWeekStart = getMonday(new Date());
+      renderGantt();
+    });
+
+    document.getElementById('btn-refresh')?.addEventListener('click', () => {
+      loadAllData();
+      showToast('Data refreshed.', 'info');
+    });
+    searchMember?.addEventListener('input', () => renderTeamTable());
+
+    // Add Member Modal
+    document.getElementById('btn-open-add-member')?.addEventListener('click', () => modalAddMember.classList.remove('hidden'));
+    document.getElementById('btn-close-add')?.addEventListener('click', () => modalAddMember.classList.add('hidden'));
+    document.getElementById('btn-cancel-add')?.addEventListener('click', () => modalAddMember.classList.add('hidden'));
+    addShiftSelect?.addEventListener('change', () => {
+      addShiftCustomWrap.classList.toggle('hidden', addShiftSelect.value !== 'custom');
+    });
+
+    formAddMember?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('add-name').value.trim();
+      const department = document.getElementById('add-dept').value;
+      const email = document.getElementById('add-email').value.trim();
+      const shift = addShiftSelect.value;
+      const customShift = shift === 'custom' ? addShiftCustom.value.trim() : '';
+
+      try {
+        const uid = `member_${crypto.randomUUID().slice(0, 8)}`;
+        const payload = {
+          uid,
+          name,
+          department,
+          email,
+          authMode: 'admin-added',
+          shift,
+          customShift,
+          shiftOverrides: {},
+          attendance: {},
+          leaves: {},
+          updatedAt: serverTimestamp()
+        };
+        await setDoc(doc(db, 'user', uid), payload);
+        members.push(payload);
+        members.sort((a, b) => a.department.localeCompare(b.department) || a.name.localeCompare(b.name));
+        formAddMember.reset();
+        addShiftCustomWrap.classList.add('hidden');
+        modalAddMember.classList.add('hidden');
+        renderAll();
+        showToast(`${name} added to ${department}!`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to add member.', 'error');
+      }
+    });
+
+    // Delete Member Modal
+    document.getElementById('btn-cancel-delete')?.addEventListener('click', () => {
+      pendingDeleteId = null;
+      modalDelete.classList.add('hidden');
+    });
+    document.getElementById('btn-confirm-delete')?.addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      try {
+        await deleteDoc(doc(db, 'user', pendingDeleteId));
+        members = members.filter(m => m.uid !== pendingDeleteId);
+        pendingDeleteId = null;
+        modalDelete.classList.add('hidden');
+        renderAll();
+        showToast('Member removed from Firestore.', 'info');
+      } catch (err) {
+        showToast(err.message || 'Failed to delete member.', 'error');
+      }
+    });
+
+    // Leave Form Submit
+    formLeave?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const uid = leaveMemberSelect.value;
+      const dateKey = leaveDateInput.value;
+      const reason = leaveReasonInput.value.trim() || 'Leave';
+      if (!uid || !dateKey) return;
+
+      try {
+        await setDoc(doc(db, 'user', uid), { leaves: { [dateKey]: reason } }, { merge: true });
+        const m = members.find(x => x.uid === uid);
+        if (m) {
+          m.leaves = { ...(m.leaves || {}), [dateKey]: reason };
+        }
+        await pushNotification({
+          targetUid: uid,
+          type: 'leave',
+          title: 'Leave Declared',
+          message: `Admin declared leave on ${dateKey} (${reason}).`
+        });
+        leaveReasonInput.value = '';
+        renderGantt();
+        renderLeaveDropdownAndList();
+        showToast(`Leave declared for ${dateKey} & member notified.`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to declare leave.', 'error');
+      }
+    });
+
+    // Holiday / Working-Day Override Form Submit
+    formHoliday?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const date = holidayDateInput.value;
+      const type = holidayTypeInput?.value || 'holiday';
+      const name = holidayNameInput.value.trim();
+      if (!date || !name) return;
+
+      try {
+        await setDoc(doc(db, 'holidays', date), { date, name, type, updatedAt: serverTimestamp() });
+        const existingIdx = holidays.findIndex(h => h.id === date);
+        if (existingIdx >= 0) holidays[existingIdx] = { id: date, date, name, type };
+        else holidays.push({ id: date, date, name, type });
+        holidays.sort((a, b) => a.date.localeCompare(b.date));
+        await pushNotification({
+          targetUid: 'all',
+          type: type === 'working' ? 'working' : 'holiday',
+          title: type === 'working' ? 'Working Day Declared' : 'Holiday Declared',
+          message: type === 'working'
+            ? `${date} has been declared a Working Day: ${name}.`
+            : `${date} has been declared a Holiday: ${name}.`
+        });
+        holidayNameInput.value = '';
+        renderHolidays();
+        renderGantt();
+        showToast(type === 'working' ? `Working day declared & team notified!` : `Holiday "${name}" declared & team notified!`, 'success');
+      } catch (err) {
+        showToast(err.message || 'Failed to save holiday entry.', 'error');
+      }
+    });
+
+    // Initialize
+    loadAllData();
+  </script>
+</body>
+</html>

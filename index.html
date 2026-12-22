@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attender — Smart Attendance</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-in {
+      animation: fadeInUp 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 flex items-center justify-center p-4 sm:p-6">
+
+  <!-- Background Decorative Blobs -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+    <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Main App Container -->
+  <div id="app-container" class="relative z-10 w-full max-w-md transition-all duration-300">
+
+    <!-- Dev Build Badge -->
+    <div class="flex justify-center mb-4">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-400/30">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+        Development Build · Guest Mode Enabled
+      </span>
+    </div>
+
+    <!-- Card -->
+    <div class="glass-card rounded-3xl shadow-2xl border border-white/20 p-6 sm:p-8">
+
+      <!-- Toast / Notification Banner -->
+      <div id="toast" class="hidden mb-5 px-4 py-3 rounded-2xl text-sm font-medium flex items-start gap-2.5 transition-all">
+        <span id="toast-icon" class="mt-0.5 shrink-0"></span>
+        <span id="toast-message"></span>
+      </div>
+
+      <!-- Brand Header -->
+      <div class="text-center mb-7">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-indigo-600 to-blue-500 text-white shadow-lg shadow-indigo-500/30 mb-4">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Attender</h1>
+        <p id="header-subtitle" class="text-sm text-slate-500 mt-1">Sign in to track your attendance effortlessly</p>
+      </div>
+
+      <!-- VIEW 1: Login Selection -->
+      <div id="view-login" class="space-y-4 animate-fade-in">
+        <!-- Google Sign-In Button -->
+        <button
+          id="btn-google"
+          type="button"
+          class="w-full flex items-center justify-center gap-3 px-4 py-3.5 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.99] text-slate-700 font-semibold text-sm shadow-sm transition-all cursor-pointer"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          <span id="btn-google-text">Continue with Google</span>
+        </button>
+
+        <!-- Divider -->
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-200"></div>
+          <span class="shrink-0 mx-3 text-xs font-medium text-slate-400 uppercase tracking-wider">or</span>
+          <div class="flex-grow border-t border-slate-200"></div>
+        </div>
+
+        <!-- Guest Mode Button -->
+        <button
+          id="btn-guest"
+          type="button"
+          class="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-indigo-600/25 transition-all cursor-pointer"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span>Continue as Guest</span>
+        </button>
+
+        <p class="text-center text-xs text-slate-400 pt-2">
+          Guest mode requires no authentication in development build. First-time users will be asked for their name and department.
+        </p>
+      </div>
+
+      <!-- VIEW 2: Profile Setup (First-Time Registration / Guest Setup) -->
+      <form id="view-setup" class="hidden space-y-4 animate-fade-in">
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-indigo-50 border border-indigo-100">
+          <div id="setup-avatar" class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">
+            ?
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-indigo-700 uppercase tracking-wide" id="setup-mode-label">First-Time Setup</p>
+            <p class="text-xs text-indigo-900/70 truncate" id="setup-email-label">Complete your profile to continue</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="input-name" class="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
+          <input
+            id="input-name"
+            type="text"
+            required
+            placeholder="e.g., Aarav Sharma"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-slate-900 transition-all"
+          />
+        </div>
+
+        <div>
+          <label for="input-department" class="block text-sm font-medium text-slate-700 mb-1.5">Department</label>
+          <input
+            id="input-department"
+            type="text"
+            required
+            placeholder="e.g., Computer Science"
+            list="department-suggestions"
+            class="w-full px-4 py-3 rounded-2xl border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none text-sm text-slate-900 transition-all"
+          />
+          <datalist id="department-suggestions">
+            <option value="STAFF"></option>
+            <option value="PROCESS"></option>
+            <option value="PDI"></option>
+          </datalist>
+        </div>
+
+        <button
+          id="btn-save-profile"
+          type="submit"
+          class="w-full py-3.5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-indigo-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
+        >
+          <span>Save Profile & Enter</span>
+        </button>
+
+        <button
+          id="btn-back-login"
+          type="button"
+          class="w-full py-2.5 px-4 rounded-2xl text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-medium transition-all cursor-pointer"
+        >
+          ← Back to login options
+        </button>
+      </form>
+
+      <!-- VIEW 3: Logged-In Welcome / Dashboard Placeholder -->
+      <div id="view-dashboard" class="hidden space-y-5 animate-fade-in">
+        <!-- Compact User Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="dash-avatar" class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-500 text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+              ?
+            </div>
+            <div class="min-w-0">
+              <h2 id="dash-name" class="text-sm font-bold text-slate-900 truncate">—</h2>
+              <p class="text-xs text-slate-500 truncate">
+                <span id="dash-dept">—</span> · <span id="dash-mode" class="text-indigo-600 font-medium">—</span>
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Notification Bell -->
+            <div class="relative">
+              <button
+                id="btn-notifications"
+                type="button"
+                aria-label="Notifications"
+                class="relative p-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+                </svg>
+                <span id="notif-badge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+              </button>
+
+              <!-- Notifications Dropdown Panel -->
+              <div id="notif-panel" class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-white border border-slate-200 shadow-2xl z-50 overflow-hidden">
+                <div class="flex items-center justify-between px-3.5 py-2.5 bg-slate-50 border-b border-slate-200">
+                  <span class="text-xs font-bold text-slate-800">Notifications</span>
+                  <button id="btn-mark-all-read" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer">
+                    Mark all read
+                  </button>
+                </div>
+                <div id="notif-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100 text-xs">
+                  <p class="text-slate-400 text-center py-6">No notifications yet.</p>
+                </div>
+              </div>
+            </div>
+
+            <button
+              id="btn-edit-profile"
+              type="button"
+              class="py-2 px-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold text-xs transition-all cursor-pointer"
+            >
+              Edit Profile
+            </button>
+            <button
+              id="btn-logout"
+              type="button"
+              class="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold text-xs transition-all cursor-pointer"
+            >
+              Sign Out
+            </button>
+          </div>
+        </div>
+
+        <!-- Monthly Stats Row -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200/70 text-center">
+            <p id="stat-present" class="text-xl font-bold text-emerald-700">0</p>
+            <p class="text-[11px] font-medium text-emerald-800/80 uppercase tracking-wide">Present</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200/70 text-center">
+            <p id="stat-absent" class="text-xl font-bold text-rose-700">0</p>
+            <p class="text-[11px] font-medium text-rose-800/80 uppercase tracking-wide">Absent</p>
+          </div>
+          <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200/70 text-center">
+            <p id="stat-half" class="text-xl font-bold text-amber-700">0</p>
+            <p class="text-[11px] font-medium text-amber-800/80 uppercase tracking-wide">Half Day</p>
+          </div>
+        </div>
+
+        <!-- Calendar & Team Panel Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <!-- Calendar Card -->
+          <div class="md:col-span-7 p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
+            <!-- Month Header -->
+            <div class="flex items-center justify-between mb-4">
+              <button
+                id="btn-prev-month"
+                type="button"
+                aria-label="Previous month"
+                class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                </svg>
+              </button>
+              <h3 id="cal-month-label" class="text-base font-bold text-slate-900">December 2026</h3>
+              <button
+                id="btn-next-month"
+                type="button"
+                aria-label="Next month"
+                class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Weekday Headers -->
+            <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
+              <span class="text-[11px] font-semibold text-slate-400">Sun</span>
+              <span class="text-[11px] font-semibold text-slate-400">Mon</span>
+              <span class="text-[11px] font-semibold text-slate-400">Tue</span>
+              <span class="text-[11px] font-semibold text-slate-400">Wed</span>
+              <span class="text-[11px] font-semibold text-slate-400">Thu</span>
+              <span class="text-[11px] font-semibold text-slate-400">Fri</span>
+              <span class="text-[11px] font-semibold text-slate-400">Sat</span>
+            </div>
+
+            <!-- Calendar Days Grid -->
+            <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Present</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Absent</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Half Day</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>Holiday</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Leave</span>
+            </div>
+          </div>
+
+          <!-- Selected Date Actions & Team Status -->
+          <div class="md:col-span-5 flex flex-col gap-3">
+            <!-- Mark My Attendance -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+              <div>
+                <p class="text-[11px] font-semibold text-indigo-600 uppercase tracking-wide">Selected Date</p>
+                <p id="selected-date-label" class="text-sm font-bold text-slate-900 mt-0.5">—</p>
+                <!-- My Shift / Holiday / Leave Info -->
+                <div id="selected-date-meta" class="flex flex-wrap gap-1.5 mt-2"></div>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  type="button"
+                  data-status="present"
+                  class="status-btn py-2.5 px-2 rounded-xl border border-emerald-200 bg-white hover:bg-emerald-50 text-emerald-700 font-semibold text-xs transition-all cursor-pointer"
+                >
+                  Present
+                </button>
+                <button
+                  type="button"
+                  data-status="half"
+                  class="status-btn py-2.5 px-2 rounded-xl border border-amber-200 bg-white hover:bg-amber-50 text-amber-700 font-semibold text-xs transition-all cursor-pointer"
+                >
+                  Half Day
+                </button>
+                <button
+                  type="button"
+                  data-status="absent"
+                  class="status-btn py-2.5 px-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 font-semibold text-xs transition-all cursor-pointer"
+                >
+                  Absent
+                </button>
+              </div>
+              <button
+                id="btn-clear-status"
+                type="button"
+                class="w-full py-2 rounded-xl text-slate-500 hover:text-slate-700 hover:bg-slate-200/60 text-xs font-medium transition-all cursor-pointer"
+              >
+                Clear entry for this day
+              </button>
+            </div>
+
+            <!-- Team Attendance List for Selected Date -->
+            <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex-1 flex flex-col">
+              <div class="flex items-center justify-between mb-2.5">
+                <h4 class="text-xs font-bold text-slate-800 uppercase tracking-wide">Team Status</h4>
+                <button id="btn-refresh-team" type="button" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-700 cursor-pointer">
+                  Refresh
+                </button>
+              </div>
+              <div id="team-list" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs">
+                <p class="text-slate-400 text-center py-4">Loading team...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 text-center">
+          User ID: <span id="dash-id" class="font-mono text-slate-500 break-all">—</span>
+        </p>
+      </div>
+
+    </div>
+
+    <p class="text-center text-xs text-slate-400/80 mt-5">
+      Attender · Firebase Project: <span class="font-mono text-slate-300">attender-d5f8c</span>
+    </p>
+  </div>
+
+  <!-- Firebase & Application Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInAnonymously,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      getDocs,
+      collection,
+      onSnapshot,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZGujkCKx1d-AQnXlGCuQ-Tf7Xd9g4nXE",
+      authDomain: "attender-d5f8c.firebaseapp.com",
+      projectId: "attender-d5f8c",
+      storageBucket: "attender-d5f8c.firebasestorage.app",
+      messagingSenderId: "695783406184",
+      appId: "1:695783406184:web:6eabdbc7f2c3e34e8759dd",
+      measurementId: "G-1X914BD5EX"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch (e) { /* Analytics optional in sandboxed envs */ }
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    // DOM Elements
+    const views = {
+      login: document.getElementById('view-login'),
+      setup: document.getElementById('view-setup'),
+      dashboard: document.getElementById('view-dashboard'),
+    };
+    const headerSubtitle = document.getElementById('header-subtitle');
+    const toast = document.getElementById('toast');
+    const toastIcon = document.getElementById('toast-icon');
+    const toastMessage = document.getElementById('toast-message');
+
+    const btnGoogle = document.getElementById('btn-google');
+    const btnGuest = document.getElementById('btn-guest');
+    const btnBackLogin = document.getElementById('btn-back-login');
+    const btnSaveProfile = document.getElementById('btn-save-profile');
+    const btnEditProfile = document.getElementById('btn-edit-profile');
+    const btnLogout = document.getElementById('btn-logout');
+
+    const setupAvatar = document.getElementById('setup-avatar');
+    const setupModeLabel = document.getElementById('setup-mode-label');
+    const setupEmailLabel = document.getElementById('setup-email-label');
+    const inputName = document.getElementById('input-name');
+    const inputDepartment = document.getElementById('input-department');
+
+    const dashName = document.getElementById('dash-name');
+    const dashDept = document.getElementById('dash-dept');
+    const dashMode = document.getElementById('dash-mode');
+    const dashId = document.getElementById('dash-id');
+    const dashAvatar = document.getElementById('dash-avatar');
+    const appContainer = document.getElementById('app-container');
+
+    // Calendar DOM Elements
+    const calMonthLabel = document.getElementById('cal-month-label');
+    const calGrid = document.getElementById('cal-grid');
+    const btnPrevMonth = document.getElementById('btn-prev-month');
+    const btnNextMonth = document.getElementById('btn-next-month');
+    const selectedDateLabel = document.getElementById('selected-date-label');
+    const statusButtons = document.querySelectorAll('.status-btn');
+    const btnClearStatus = document.getElementById('btn-clear-status');
+    const statPresent = document.getElementById('stat-present');
+    const statAbsent = document.getElementById('stat-absent');
+    const statHalf = document.getElementById('stat-half');
+    const selectedDateMeta = document.getElementById('selected-date-meta');
+    const teamList = document.getElementById('team-list');
+    const btnRefreshTeam = document.getElementById('btn-refresh-team');
+    const btnNotifications = document.getElementById('btn-notifications');
+    const notifBadge = document.getElementById('notif-badge');
+    const notifPanel = document.getElementById('notif-panel');
+    const notifList = document.getElementById('notif-list');
+    const btnMarkAllRead = document.getElementById('btn-mark-all-read');
+
+    // Shift Definitions (synced with admin.html)
+    const SHIFT_MAP = {
+      '1st': '6:00 AM – 2:30 PM',
+      'general': '9:15 AM – 5:45 PM',
+      '2nd': '2:30 PM – 11:00 PM',
+      '3rd': '11:00 PM – 6:00 AM'
+    };
+
+    // In-memory active session & calendar state
+    let currentSession = null;
+    let currentDate = new Date();
+    let calYear = currentDate.getFullYear();
+    let calMonth = currentDate.getMonth();
+
+    function formatDateKey(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    let selectedDateKey = formatDateKey(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+    let myAttendance = {};
+    let myShift = 'general';
+    let myCustomShift = '';
+    let myShiftOverrides = {};
+    let myLeaves = {};
+    let holidaysMap = {};
+    let teamMembers = [];
+    let myNotifications = [];
+    let unsubNotifications = null;
+
+    function getShiftLabelForDate(dateKey) {
+      const ovr = myShiftOverrides && myShiftOverrides[dateKey];
+      const code = (ovr && ovr.shift) ? ovr.shift : (myShift || 'general');
+      const custom = (ovr && ovr.shift) ? (ovr.customShift || '') : (myCustomShift || '');
+      if (code === 'custom') return custom || 'Custom Shift';
+      return SHIFT_MAP[code] || SHIFT_MAP['general'];
+    }
+
+    function formatReadableDate(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    // UI Helpers
+    function showView(viewName, subtitleText) {
+      Object.values(views).forEach(el => el.classList.add('hidden'));
+      views[viewName].classList.remove('hidden');
+      if (subtitleText) headerSubtitle.textContent = subtitleText;
+      if (viewName === 'dashboard') {
+        appContainer.classList.remove('max-w-md');
+        appContainer.classList.add('max-w-4xl');
+      } else {
+        appContainer.classList.remove('max-w-4xl');
+        appContainer.classList.add('max-w-md');
+      }
+    }
+
+    function showToast(message, type = 'error') {
+      toast.classList.remove('hidden', 'bg-rose-50', 'text-rose-700', 'border-rose-200', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-blue-50', 'text-blue-700', 'border-blue-200');
+      toast.classList.add('border');
+      if (type === 'success') {
+        toast.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+        toastIcon.textContent = '✓';
+      } else if (type === 'info') {
+        toast.classList.add('bg-blue-50', 'text-blue-700', 'border-blue-200');
+        toastIcon.textContent = 'ℹ';
+      } else {
+        toast.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+        toastIcon.textContent = '!';
+      }
+      toastMessage.textContent = message;
+    }
+
+    function hideToast() {
+      toast.classList.add('hidden');
+    }
+
+    function setButtonLoading(button, isLoading, loadingText, defaultText) {
+      button.disabled = isLoading;
+      button.classList.toggle('opacity-70', isLoading);
+      button.classList.toggle('cursor-not-allowed', isLoading);
+      const span = button.querySelector('span');
+      if (span) span.textContent = isLoading ? loadingText : defaultText;
+    }
+
+    function getInitials(name) {
+      return (name || '?').trim().split(/\s+/).map(p => p[0]).join('').slice(0, 2).toUpperCase() || '?';
+    }
+
+    function openSetupForm({ uid, email, displayName, department, authMode, isNew }) {
+      currentSession = { uid, email: email || '', name: displayName || '', department: department || '', authMode };
+      setupModeLabel.textContent = isNew ? 'First-Time Profile Setup' : 'Update Your Profile';
+      setupEmailLabel.textContent = authMode === 'google' ? email : 'Guest Mode · No authentication required';
+      inputName.value = displayName || '';
+      inputDepartment.value = department || '';
+      setupAvatar.textContent = getInitials(displayName || (authMode === 'guest' ? 'G' : 'U'));
+      showView('setup', 'Tell us your name and department to get started');
+    }
+
+    function openDashboard(profile) {
+      currentSession = profile;
+      dashName.textContent = profile.name;
+      dashDept.textContent = profile.department;
+      dashMode.textContent = profile.authMode === 'google' ? 'Google Account' : 'Guest Mode (Dev)';
+      dashId.textContent = profile.uid;
+      dashAvatar.textContent = getInitials(profile.name);
+      myAttendance = profile.attendance || {};
+      myShift = profile.shift || 'general';
+      myCustomShift = profile.customShift || '';
+      myShiftOverrides = profile.shiftOverrides || {};
+      myLeaves = profile.leaves || {};
+      showView('dashboard', 'Click any date on the calendar to mark your attendance');
+      renderCalendar();
+      loadHolidays();
+      loadTeamMembers();
+      subscribeNotifications(profile.uid);
+    }
+
+    function subscribeNotifications(uid) {
+      if (unsubNotifications) unsubNotifications();
+      unsubNotifications = onSnapshot(
+        collection(db, 'notifications'),
+        (snap) => {
+          const items = [];
+          snap.forEach(docSnap => {
+            const d = docSnap.data();
+            if (d.targetUid === uid || d.targetUid === 'all') {
+              const createdMs = d.createdAt && typeof d.createdAt.toMillis === 'function' ? d.createdAt.toMillis() : 0;
+              items.push({ id: docSnap.id, ...d, createdMs });
+            }
+          });
+          items.sort((a, b) => b.createdMs - a.createdMs);
+          myNotifications = items;
+          renderNotifications();
+        },
+        (err) => console.error('Notifications listener error:', err)
+      );
+    }
+
+    function renderNotifications() {
+      if (!currentSession) return;
+      const uid = currentSession.uid;
+      const unreadCount = myNotifications.filter(n => !(n.readBy && n.readBy[uid])).length;
+      if (notifBadge) {
+        notifBadge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+        notifBadge.classList.toggle('hidden', unreadCount === 0);
+      }
+
+      if (!notifList) return;
+      if (!myNotifications.length) {
+        notifList.innerHTML = '<p class="text-slate-400 text-center py-6">No notifications yet.</p>';
+        return;
+      }
+
+      notifList.innerHTML = '';
+      myNotifications.slice(0, 20).forEach(n => {
+        const isUnread = !(n.readBy && n.readBy[uid]);
+        const icon = n.type === 'shift' ? '🕒' : n.type === 'leave' ? '📅' : n.type === 'working' ? '🛠️' : '🎉';
+        const row = document.createElement('div');
+        row.className = `p-3 transition-colors ${isUnread ? 'bg-indigo-50/70' : 'bg-white'}`;
+        row.innerHTML = `
+          <div class="flex items-start gap-2">
+            <span class="text-sm shrink-0">${icon}</span>
+            <div class="min-w-0 flex-1">
+              <p class="font-bold text-slate-800 flex items-center justify-between gap-2">
+                <span class="truncate">${n.title || 'Update'}</span>
+                ${isUnread ? '<span class="w-2 h-2 rounded-full bg-indigo-600 shrink-0"></span>' : ''}
+              </p>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">${n.message || ''}</p>
+            </div>
+          </div>
+        `;
+        notifList.appendChild(row);
+      });
+    }
+
+    btnNotifications?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notifPanel?.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (notifPanel && !notifPanel.contains(e.target) && !btnNotifications?.contains(e.target)) {
+        notifPanel.classList.add('hidden');
+      }
+    });
+
+    btnMarkAllRead?.addEventListener('click', async () => {
+      if (!currentSession) return;
+      const uid = currentSession.uid;
+      const unread = myNotifications.filter(n => !(n.readBy && n.readBy[uid]));
+      await Promise.all(
+        unread.map(n => setDoc(doc(db, 'notifications', n.id), { readBy: { [uid]: true } }, { merge: true }))
+      );
+    });
+
+    async function loadHolidays() {
+      try {
+        const snap = await getDocs(collection(db, 'holidays'));
+        holidaysMap = {};
+        snap.forEach(docSnap => {
+          const d = docSnap.data();
+          const key = d.date || docSnap.id;
+          holidaysMap[key] = {
+            name: d.name || (d.type === 'working' ? 'Working Day' : 'Holiday'),
+            type: d.type || 'holiday'
+          };
+        });
+        renderCalendar();
+      } catch (err) {
+        console.error('Load holidays error:', err);
+      }
+    }
+
+    function getDayHolidayInfo(dateKey) {
+      const entry = holidaysMap[dateKey];
+      if (entry) {
+        if (entry.type === 'working') return { isHoliday: false, isWorkingOverride: true, label: entry.name };
+        return { isHoliday: true, isWorkingOverride: false, label: entry.name };
+      }
+      const [y, m, d] = dateKey.split('-').map(Number);
+      if (new Date(y, m - 1, d).getDay() === 0) {
+        return { isHoliday: true, isWorkingOverride: false, label: 'Sunday Holiday' };
+      }
+      return { isHoliday: false, isWorkingOverride: false, label: null };
+    }
+
+    // Calendar & Team Attendance Logic
+    function renderCalendar() {
+      const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      calMonthLabel.textContent = `${monthNames[calMonth]} ${calYear}`;
+      calGrid.innerHTML = '';
+
+      const firstDay = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayKey = formatDateKey(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+
+      // Leading empty slots
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        calGrid.appendChild(empty);
+      }
+
+      let presentCount = 0;
+      let absentCount = 0;
+      let halfCount = 0;
+      const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-`;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = formatDateKey(calYear, calMonth, day);
+        const status = myAttendance[key];
+        if (key.startsWith(monthPrefix)) {
+          if (status === 'present') presentCount++;
+          else if (status === 'absent') absentCount++;
+          else if (status === 'half') halfCount++;
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const dayInfo = getDayHolidayInfo(key);
+        const holidayName = dayInfo.isHoliday ? dayInfo.label : null;
+        const leaveReason = myLeaves[key];
+        btn.className = 'relative h-10 sm:h-11 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer flex flex-col items-center justify-center ';
+
+        if (status === 'present') {
+          btn.className += 'bg-emerald-500 text-white hover:bg-emerald-600 shadow-sm ';
+        } else if (status === 'absent') {
+          btn.className += 'bg-rose-500 text-white hover:bg-rose-600 shadow-sm ';
+        } else if (status === 'half') {
+          btn.className += 'bg-amber-400 text-slate-900 hover:bg-amber-500 shadow-sm ';
+        } else if (holidayName) {
+          btn.className += 'bg-purple-100 text-purple-800 hover:bg-purple-200 border border-purple-200 ';
+        } else if (leaveReason) {
+          btn.className += 'bg-sky-100 text-sky-800 hover:bg-sky-200 border border-sky-200 ';
+        } else {
+          btn.className += 'bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70 ';
+        }
+
+        if (key === selectedDateKey) {
+          btn.className += 'ring-2 ring-indigo-600 ring-offset-1 ';
+        } else if (key === todayKey && !status) {
+          btn.className += 'border-indigo-400 text-indigo-700 ';
+        }
+
+        btn.title = holidayName
+          ? `Holiday: ${holidayName}`
+          : leaveReason
+            ? `Leave: ${leaveReason}`
+            : `Shift: ${getShiftLabelForDate(key)}`;
+
+        btn.innerHTML = `<span>${day}</span>${(holidayName || leaveReason) ? `<span class="absolute bottom-1 w-1.5 h-1.5 rounded-full ${holidayName ? 'bg-purple-600' : 'bg-sky-600'}"></span>` : ''}`;
+
+        btn.addEventListener('click', () => {
+          selectedDateKey = key;
+          renderCalendar();
+          renderTeamList();
+        });
+
+        calGrid.appendChild(btn);
+      }
+
+      statPresent.textContent = presentCount;
+      statAbsent.textContent = absentCount;
+      statHalf.textContent = halfCount;
+      selectedDateLabel.textContent = formatReadableDate(selectedDateKey);
+
+      // Update selected date shift / holiday / leave badges
+      const selDayInfo = getDayHolidayInfo(selectedDateKey);
+      const selHoliday = selDayInfo.isHoliday ? selDayInfo.label : null;
+      const selLeave = myLeaves[selectedDateKey];
+      const selShift = getShiftLabelForDate(selectedDateKey);
+      let metaHtml = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-100 text-indigo-800 text-[11px] font-semibold">🕒 ${selShift}</span>`;
+      if (selHoliday) {
+        metaHtml += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-purple-100 text-purple-800 text-[11px] font-semibold">🎉 ${selHoliday}</span>`;
+      } else if (selDayInfo.isWorkingOverride) {
+        metaHtml += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-semibold">🛠️ ${selDayInfo.label}</span>`;
+      }
+      if (selLeave) {
+        metaHtml += `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 text-[11px] font-semibold">📅 Leave: ${typeof selLeave === 'string' ? selLeave : 'Approved'}</span>`;
+      }
+      if (selectedDateMeta) selectedDateMeta.innerHTML = metaHtml;
+
+      const activeStatus = myAttendance[selectedDateKey];
+      statusButtons.forEach(b => {
+        const isSelected = b.dataset.status === activeStatus;
+        b.classList.toggle('ring-2', isSelected);
+        b.classList.toggle('ring-indigo-500', isSelected);
+      });
+    }
+
+    async function saveAttendanceStatus(status) {
+      if (!currentSession) return;
+      hideToast();
+      try {
+        if (status) {
+          myAttendance[selectedDateKey] = status;
+        } else {
+          delete myAttendance[selectedDateKey];
+        }
+
+        const userDocRef = doc(db, 'user', currentSession.uid);
+        await setDoc(userDocRef, {
+          attendance: myAttendance,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        currentSession.attendance = myAttendance;
+        const idx = teamMembers.findIndex(m => m.uid === currentSession.uid);
+        if (idx >= 0) {
+          teamMembers[idx].attendance = { ...myAttendance };
+        }
+
+        renderCalendar();
+        renderTeamList();
+        showToast(
+          status ? `Marked ${status === 'half' ? 'Half Day' : status} for ${formatReadableDate(selectedDateKey)}.` : `Cleared entry for ${formatReadableDate(selectedDateKey)}.`,
+          'success'
+        );
+      } catch (err) {
+        console.error('Attendance save error:', err);
+        showToast(err.message || 'Failed to save attendance to Firestore.', 'error');
+      }
+    }
+
+    async function loadTeamMembers() {
+      teamList.innerHTML = '<p class="text-slate-400 text-center py-4">Loading team...</p>';
+      try {
+        const snap = await getDocs(collection(db, 'user'));
+        teamMembers = [];
+        snap.forEach(docSnap => {
+          const data = docSnap.data();
+          if (data.name) {
+            teamMembers.push({
+              uid: docSnap.id,
+              name: data.name,
+              department: data.department || '',
+              attendance: data.attendance || {}
+            });
+          }
+        });
+        teamMembers.sort((a, b) => a.name.localeCompare(b.name));
+        renderTeamList();
+      } catch (err) {
+        console.error('Load team error:', err);
+        teamList.innerHTML = '<p class="text-rose-500 text-center py-4">Could not load team list.</p>';
+      }
+    }
+
+    function renderTeamList() {
+      if (!teamMembers.length) {
+        teamList.innerHTML = '<p class="text-slate-400 text-center py-4">No team members found yet.</p>';
+        return;
+      }
+
+      teamList.innerHTML = '';
+      teamMembers.forEach(member => {
+        const status = (member.attendance || {})[selectedDateKey];
+        let badgeClass = 'bg-slate-100 text-slate-500';
+        let badgeText = 'Unmarked';
+        if (status === 'present') {
+          badgeClass = 'bg-emerald-100 text-emerald-700';
+          badgeText = 'Present';
+        } else if (status === 'absent') {
+          badgeClass = 'bg-rose-100 text-rose-700';
+          badgeText = 'Absent';
+        } else if (status === 'half') {
+          badgeClass = 'bg-amber-100 text-amber-800';
+          badgeText = 'Half Day';
+        }
+
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-50 border border-slate-100';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <p class="font-semibold text-slate-800 truncate">${member.name}</p>
+            <p class="text-[10px] text-slate-500 truncate">${member.department || 'Team Member'}</p>
+          </div>
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-semibold ${badgeClass}">${badgeText}</span>
+        `;
+        teamList.appendChild(row);
+      });
+    }
+
+    btnPrevMonth.addEventListener('click', () => {
+      calMonth--;
+      if (calMonth < 0) {
+        calMonth = 11;
+        calYear--;
+      }
+      renderCalendar();
+    });
+
+    btnNextMonth.addEventListener('click', () => {
+      calMonth++;
+      if (calMonth > 11) {
+        calMonth = 0;
+        calYear++;
+      }
+      renderCalendar();
+    });
+
+    statusButtons.forEach(btn => {
+      btn.addEventListener('click', () => saveAttendanceStatus(btn.dataset.status));
+    });
+
+    btnClearStatus.addEventListener('click', () => saveAttendanceStatus(null));
+    btnRefreshTeam.addEventListener('click', () => loadTeamMembers());
+
+    // Check or create user in root-level "user" collection
+    async function fetchUserProfile(uid) {
+      const userDocRef = doc(db, 'user', uid);
+      const snap = await getDoc(userDocRef);
+      return snap.exists() ? snap.data() : null;
+    }
+
+    // Google Sign-In Flow
+    btnGoogle.addEventListener('click', async () => {
+      hideToast();
+      setButtonLoading(btnGoogle, true, 'Signing in with Google...', 'Continue with Google');
+      try {
+        const result = await signInWithPopup(auth, googleProvider);
+        const user = result.user;
+        const existing = await fetchUserProfile(user.uid);
+        if (existing && existing.name && existing.department) {
+          openDashboard({
+            uid: user.uid,
+            email: user.email || '',
+            name: existing.name,
+            department: existing.department,
+            authMode: 'google',
+            attendance: existing.attendance || {},
+            shift: existing.shift || 'general',
+            customShift: existing.customShift || '',
+            shiftOverrides: existing.shiftOverrides || {},
+            leaves: existing.leaves || {}
+          });
+          showToast(`Welcome back, ${existing.name}!`, 'success');
+        } else {
+          openSetupForm({
+            uid: user.uid,
+            email: user.email || '',
+            displayName: user.displayName || '',
+            department: '',
+            authMode: 'google',
+            isNew: true
+          });
+          showToast('Welcome! Please set your name and department.', 'info');
+        }
+      } catch (err) {
+        console.error('Google sign-in error:', err);
+        showToast(err.message || 'Google Sign-In failed.', 'error');
+      } finally {
+        setButtonLoading(btnGoogle, false, 'Signing in with Google...', 'Continue with Google');
+      }
+    });
+
+    // Guest Mode Flow (Anonymous Auth)
+    btnGuest.addEventListener('click', async () => {
+      hideToast();
+      setButtonLoading(btnGuest, true, 'Signing in as Guest...', 'Continue as Guest');
+      try {
+        const result = await signInAnonymously(auth);
+        const guestId = result.user.uid;
+
+        // Check if this anonymous user already has a document in Firestore
+        const existing = await fetchUserProfile(guestId);
+        if (existing && existing.name && existing.department) {
+          openDashboard({
+            uid: guestId,
+            email: '',
+            name: existing.name,
+            department: existing.department,
+            authMode: 'guest',
+            attendance: existing.attendance || {},
+            shift: existing.shift || 'general',
+            customShift: existing.customShift || '',
+            shiftOverrides: existing.shiftOverrides || {},
+            leaves: existing.leaves || {}
+          });
+          showToast(`Welcome back, ${existing.name}!`, 'success');
+        } else {
+          // First-time anonymous guest -> prompt for name and department
+          openSetupForm({
+            uid: guestId,
+            email: '',
+            displayName: '',
+            department: '',
+            authMode: 'guest',
+            isNew: true
+          });
+          showToast('Signed in anonymously! Set your name and department to continue.', 'info');
+        }
+      } catch (err) {
+        console.error('Anonymous sign-in error:', err);
+        showToast(err.message || 'Could not sign in anonymously. Enable Anonymous Auth in Firebase Console.', 'error');
+      } finally {
+        setButtonLoading(btnGuest, false, 'Signing in as Guest...', 'Continue as Guest');
+      }
+    });
+
+    // Save Profile to root-level "user" collection in Firestore
+    views.setup.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideToast();
+
+      const name = inputName.value.trim();
+      const department = inputDepartment.value.trim();
+
+      if (!name || !department) {
+        showToast('Please enter both your name and department.', 'error');
+        return;
+      }
+
+      setButtonLoading(btnSaveProfile, true, 'Saving to Firebase...', 'Save Profile & Enter');
+
+      try {
+        const uid = currentSession.uid;
+        const userDocRef = doc(db, 'user', uid);
+        const payload = {
+          uid,
+          name,
+          department,
+          email: currentSession.email || '',
+          authMode: currentSession.authMode,
+          updatedAt: serverTimestamp()
+        };
+
+        await setDoc(userDocRef, payload, { merge: true });
+
+        openDashboard({
+          uid,
+          email: currentSession.email || '',
+          name,
+          department,
+          authMode: currentSession.authMode,
+          attendance: currentSession.attendance || {},
+          shift: currentSession.shift || 'general',
+          customShift: currentSession.customShift || '',
+          shiftOverrides: currentSession.shiftOverrides || {},
+          leaves: currentSession.leaves || {}
+        });
+        showToast('Profile saved to Firestore ("user" collection)!', 'success');
+      } catch (err) {
+        console.error('Firestore save error:', err);
+        showToast(err.message || 'Failed to save profile to Firestore.', 'error');
+      } finally {
+        setButtonLoading(btnSaveProfile, false, 'Saving to Firebase...', 'Save Profile & Enter');
+      }
+    });
+
+    // Live avatar initials update while typing name
+    inputName.addEventListener('input', () => {
+      setupAvatar.textContent = getInitials(inputName.value);
+    });
+
+    // Back to login
+    btnBackLogin.addEventListener('click', () => {
+      hideToast();
+      showView('login', 'Sign in to track your attendance effortlessly');
+    });
+
+    // Edit profile from dashboard
+    btnEditProfile.addEventListener('click', () => {
+      hideToast();
+      if (currentSession) {
+        openSetupForm({
+          uid: currentSession.uid,
+          email: currentSession.email,
+          displayName: currentSession.name,
+          department: currentSession.department,
+          authMode: currentSession.authMode,
+          isNew: false
+        });
+      }
+    });
+
+    // Sign out
+    btnLogout.addEventListener('click', async () => {
+      hideToast();
+      if (unsubNotifications) {
+        unsubNotifications();
+        unsubNotifications = null;
+      }
+      myNotifications = [];
+      notifPanel?.classList.add('hidden');
+      try {
+        if (auth.currentUser) {
+          await signOut(auth);
+        }
+      } catch (err) {
+        console.error('Sign out error:', err);
+      }
+      currentSession = null;
+      showView('login', 'Sign in to track your attendance effortlessly');
+      showToast('Signed out successfully.', 'info');
+    });
+  </script>
+</body>
+</html>
